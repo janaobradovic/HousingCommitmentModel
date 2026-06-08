@@ -11,7 +11,7 @@ from solver import HousingTenureSolver
 def main():
     # Small grids for quick test; increase for production
     p = Params(
-        n_y=5, n_h=8, n_b=10, n_a=40, n_z=80,
+        n_z_y=5, n_eps=3, n_h=8, n_b=10, n_a=40, n_z=80,
         max_iter=100, tol=1e-4,
         sigma_xi=0.1,
         kappa_r=0.02, kappa_f=0.03, kappa_o=0.07,

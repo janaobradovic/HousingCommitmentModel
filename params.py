@@ -33,18 +33,27 @@ class Params:
     r_b: float = 0.045      # fixed mortgage rate  r_b ≥ r typically
 
     # ------------------------------------------------------------------ #
-    # Adjustment costs   0 ≤ κ_r < κ_f ≤ κ_o
+    # Adjustment costs   0 ≤ κ_r ≤ κ_f ≤ κ_o
     # ------------------------------------------------------------------ #
-    kappa_r: float = 0.04   # renter moving cost  (fraction of p_r · h')
-    kappa_f: float = 0.02   # owner refinancing cost (fraction of p_h · h, no move)
+    kappa_r: float = 0.02   # renter moving cost  (fraction of p_r · h')
+    kappa_f: float = 0.03   # owner refinancing cost (fraction of p_h · h, no move)
     kappa_o: float = 0.07   # owner move/buy/sell cost (fraction of p_h · h or h')
 
     # ------------------------------------------------------------------ #
-    # Income process  (AR-1 in logs, discretised with Rouwenhorst)
+    # Income process  (jump-diffusion in logs)
+    #   z_t = rho_y * z_{t-1} + theta_t * eta_t   (persistent component)
+    #     theta_t ~ Bernoulli(pi_eta)
+    #     eta_t   ~ N(-sigma_eta^2/2, sigma_eta^2)  (mean-corrected log-normal)
+    #   eps_t ~ N(-sigma_eps^2/2, sigma_eps^2)      (i.i.d. transitory)
+    #   log y_t = z_t + eps_t
     # ------------------------------------------------------------------ #
-    rho_y: float = 0.90     # persistence
-    sigma_y: float = 0.20   # conditional std dev of log income innovation
-    n_y: int = 7            # number of income grid points
+    rho_y: float = 0.97       # persistence of z
+    sigma_eta: float = 0.15   # std dev of log-shock on arrival
+    sigma_eps: float = 0.10   # std dev of transitory shock
+    pi_eta: float = 0.05      # arrival probability of persistent shock
+
+    n_z_y: int = 7            # grid points for persistent component z
+    n_eps: int = 5            # grid points for transitory component eps
 
     # ------------------------------------------------------------------ #
     # Grid sizes
@@ -72,6 +81,9 @@ class Params:
     howard_steps: int = 20   # Howard improvement steps before full update
 
     def __post_init__(self):
+        # Derived: flat income grid size (used by solver as n_y)
+        self.n_y: int = self.n_z_y * self.n_eps
+
         assert self.kappa_r <= self.kappa_f <= self.kappa_o, (
             "Need κ_r ≤ κ_f ≤ κ_o")
         assert 0 < self.lam < 1, "LTV limit must be in (0,1)"
